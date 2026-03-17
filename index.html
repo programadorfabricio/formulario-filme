@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Detector de Personagem de Filme</title>
+
+<style>
+body{
+  font-family: Arial;
+  background: linear-gradient(135deg,#6a5cff,#ff4d6d);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  margin:0;
+  color:white;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 6px;
+  border: none;
+  background: #ffffff22;
+  color: white;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+input[type="text"]::placeholder {
+  color: #ddd;
+}
+
+input[type="text"]:focus {
+  background: #ffffff33;
+  outline: none;
+}
+
+
+.container{
+  background:rgba(0,0,0,0.7);
+  padding:30px;
+  border-radius:12px;
+  width:450px;
+}
+h1{
+  text-align:center;
+}
+.pergunta{
+  margin-bottom:20px;
+}
+label{
+  display:block;
+  background:#ffffff22;
+  padding:8px;
+  margin:5px 0;
+  border-radius:6px;
+  cursor:pointer;
+  transition:0.2s;
+}
+input[type="radio"]{
+  margin-right:8px;
+}
+label:hover{
+  background:#ffffff33;
+}
+button{
+  margin-top:20px;
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:6px;
+  background:white;
+  color:black;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover{
+  transform:scale(1.03);
+}
+.resultado{
+  margin-top:20px;
+  padding:15px;
+  background:#00000055;
+  border-radius:8px;
+  text-align:center;
+}
+.barra-container{
+  margin-top:15px;
+  height:20px;
+  background:#444;
+  border-radius:10px;
+  overflow:hidden;
+}
+.barra{
+  height:100%;
+  width:0%;
+  background:#00ff9d;
+  transition:1s;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎬 Que personagem você seria?</h1>
+
+<form id="quiz">
+
+<div class="pergunta">
+  <p>Digite seu nome:</p>
+  <input type="text" id="nome" placeholder="Seu nome">
+</div>
+
+<div class="pergunta">
+<p>1. Você entra em uma casa abandonada e ouve um barulho estranho:</p>
+<label><input type="radio" name="q1" value="2"> Vou investigar.</label>
+<label><input type="radio" name="q1" value="6"> Chamo alguém para ir comigo.</label>
+<label><input type="radio" name="q1" value="8"> Tento entender o barulho antes.</label>
+<label><input type="radio" name="q1" value="10"> Prefiro sair dali.</label>
+</div>
+
+<div class="pergunta">
+<p>2. Quando algo dá errado você normalmente:</p>
+<label><input type="radio" name="q2" value="6"> Age rápido.</label>
+<label><input type="radio" name="q2" value="8"> Organiza as pessoas.</label>
+<label><input type="radio" name="q2" value="10"> Observa primeiro.</label>
+<label><input type="radio" name="q2" value="7"> Evita piorar a situação.</label>
+</div>
+
+<div class="pergunta">
+<p>3. Em um apocalipse zumbi você:</p>
+<label><input type="radio" name="q3" value="6"> Procura armas.</label>
+<label><input type="radio" name="q3" value="8"> Forma um grupo.</label>
+<label><input type="radio" name="q3" value="4"> Planeja fugir.</label>
+<label><input type="radio" name="q3" value="10"> Procura abrigo.</label>
+</div>
+
+<div class="pergunta">
+<p>4. Quando algo estranho acontece você pensa:</p>
+<label><input type="radio" name="q4" value="2"> Vamos descobrir.</label>
+<label><input type="radio" name="q4" value="6"> Precisamos ficar juntos.</label>
+<label><input type="radio" name="q4" value="10"> Deve ter explicação.</label>
+<label><input type="radio" name="q4" value="8"> Melhor não se envolver.</label>
+</div>
+
+<button type="submit">Ver resultado</button>
+
+</form>
+
+<div id="resultado" class="resultado"></div>
+
+</div>
+
+<script>
+document.getElementById("quiz").addEventListener("submit", function(e){
+  e.preventDefault();
+
+  let nome = document.getElementById("nome").value;
+  let respostas = document.querySelectorAll("input[type=radio]:checked");
+
+  if(nome === ""){
+    alert("Digite seu nome antes de ver o resultado");
+    return;
+  }
+
+  if(respostas.length < 4){
+    alert("Responda todas as perguntas");
+    return;
+  }
+
+  let pontos = 0;
+  respostas.forEach(r=>{ pontos += Number(r.value) });
+
+  let maximo = 4 * 10;
+  let porcentagem = Math.round((pontos / maximo) * 100);
+
+  let resultado="";
+  if(porcentagem < 30){
+    resultado="🎬 Você seria o personagem que morre primeiro no filme.";
+  } else if(porcentagem < 60){
+    resultado="🎬 Você dura um bom tempo no filme, mas não chega até o final.";
+  } else if(porcentagem < 85){
+    resultado="🎬 Você provavelmente sobreviveria.";
+  } else {
+    resultado="🎬 Você é o protagonista que sobra vivo no final.";
+  }
+
+fetch("https://script.google.com/macros/s/AKfycbw9-XZR1FKVUUrqe806smEFlrF0eiz2yv69Bb5VhZoFE5aaBe6mkUajhqZ35YfRblw4Sg/exec", {
+  method:"POST",
+  body:JSON.stringify({
+    nome: nome,
+    pontos: pontos,
+    resultado: resultado
+  })
+})
+
+
+
+  document.getElementById("resultado").innerHTML = `
+    <h2>${resultado}</h2>
+    <p><strong>Participante:</strong> ${nome}</p>
+    <p>Chance de sobreviver ao filme:</p>
+    <div class="barra-container">
+      <div class="barra" id="barra"></div>
+    </div>
+    <p id="numero">${porcentagem}%</p>
+  `;
+
+  setTimeout(()=>{
+    document.getElementById("barra").style.width = porcentagem + "%";
+  },100);
+});
+</script>
+
+</body>
+</html>
